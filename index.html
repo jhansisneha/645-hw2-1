@@ -106,16 +106,17 @@
 		<h4 class="text-center text-success">Please fill out this survey about your visit to GMU.</h4>
         <!--<p class="text-center">Please fill out this survey about your visit to GMU.</p>-->
 
-        <form action="#" method="POST" autocomplete="on">
+        <p>Practice survey. Use fictional details. Download your response after completing the form.</p>
+        <form autocomplete="off">
             
 
             <div class="mb-3">
-                <label for="name" class="form-label">First Name <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="name" name="name" required placeholder="John">
+                <label for="first-name" class="form-label">First Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="first-name" name="first-name" required placeholder="John">
             </div>
 			<div class="mb-3">
-                <label for="name" class="form-label">Last Name <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="name" name="name" required placeholder="Doe">
+                <label for="last-name" class="form-label">Last Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="last-name" name="last-name" required placeholder="Doe">
             </div>
 
             <div class="mb-3">
@@ -257,7 +258,33 @@
 				<button type="submit" class="btn btn-success w-50 btn-lg">Submit</button>
 				<button type="reset" class="btn btn-danger w-50 btn-lg">Cancel</button>
 			</div>
+        <p id="result" role="status"></p>
         </form>
+        <script>
+        const form = document.querySelector("form");
+        const raffle = document.querySelector("#raffle");
+        raffle.addEventListener("input", () => raffle.setCustomValidity(""));
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const numbers = raffle.value.split(",").map(value => value.trim());
+            if (numbers.length < 10 || numbers.some(value => !/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 100)) {
+                raffle.setCustomValidity("Enter at least ten whole numbers from 1 through 100.");
+                raffle.reportValidity();
+                return;
+            }
+            const fields = new FormData(form);
+            const survey = Object.fromEntries(fields);
+            survey.liked = fields.getAll("liked[]");
+            delete survey["liked[]"];
+            const url = URL.createObjectURL(new Blob([JSON.stringify(survey, null, 2)], {type: "application/json"}));
+            const download = document.createElement("a");
+            download.href = url;
+            download.download = "campus-visit-survey.json";
+            download.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            document.querySelector("#result").textContent = "Your completed survey is ready in your downloads.";
+        });
+        </script>
     </div>
 
 	<!-- Footer -->
